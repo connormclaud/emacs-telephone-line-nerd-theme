@@ -4,7 +4,7 @@
 
 ;; Author: ConnorMcLaud
 ;; URL: https://github.com/connormclaud/emacs-telephone-line-nerd-theme
-;; Version: 0.3.0
+;; Version: 0.4.0
 ;; Keywords: convenience mode-line
 ;; Package-Requires: ((emacs "27.1") (telephone-line "0.5") (nerd-icons "0.0.1"))
 
@@ -25,16 +25,24 @@
 ;;; Code:
 
 (require 'telephone-line)
+(require 'nerd-icons)
 
-(declare-function nerd-icons-codicon "nerd-icons" (icon-name &rest args))
-(declare-function nerd-icons-devicon "nerd-icons" (icon-name &rest args))
-(declare-function nerd-icons-icon-for-mode "nerd-icons" (mode &rest args))
 (declare-function flycheck-count-errors "flycheck" (errors))
 
 (defvar flycheck-mode)
 (defvar flycheck-last-status-change)
 (defvar flycheck-current-errors)
 (defvar vc-mode)
+
+(defgroup telephone-line-nerd-theme nil
+  "Nerd-icons-enhanced telephone-line theme."
+  :group 'telephone-line
+  :prefix "telephone-line-nerd-theme-")
+
+(defcustom telephone-line-nerd-theme-fill-extra-columns 2
+  "Extra columns added to the fill width to compensate for wide nerd-icon glyphs."
+  :type 'integer
+  :group 'telephone-line-nerd-theme)
 
 (defun telephone-line-nerd-theme--protect-family (icon)
   "Return a mode-line spec that preserves ICON's font family.
@@ -51,12 +59,14 @@ telephone-line's face wrapper."
              (eq flycheck-last-status-change 'finished))
     (if flycheck-current-errors
         (let-alist (flycheck-count-errors flycheck-current-errors)
-          (string-trim
-           (concat
-            (when .error
-              (propertize (format "%s %d " (nerd-icons-codicon "nf-cod-error") .error) 'face 'error))
-            (when .warning
-              (propertize (format "%s %d" (nerd-icons-codicon "nf-cod-warning") .warning) 'face 'warning)))))
+          (mapconcat #'identity
+                     (delq nil
+                           (list
+                            (when .error
+                              (propertize (format "%s %d" (nerd-icons-codicon "nf-cod-error") .error) 'face 'error))
+                            (when .warning
+                              (propertize (format "%s %d" (nerd-icons-codicon "nf-cod-warning") .warning) 'face 'warning))))
+                     " "))
       (propertize (nerd-icons-codicon "nf-cod-check") 'face 'success))))
 
 (telephone-line-defsegment* telephone-line-nerd-theme-major-mode-segment ()
@@ -76,7 +86,7 @@ telephone-line's face wrapper."
 
 (defun telephone-line-nerd-theme--fill-advice (args)
   "Add extra columns to compensate for wide nerd-icon glyphs."
-  (cons (+ (car args) 2) (cdr args)))
+  (cons (+ (car args) telephone-line-nerd-theme-fill-extra-columns) (cdr args)))
 
 ;;;###autoload
 (defun telephone-line-nerd-theme-setup ()
@@ -96,6 +106,13 @@ telephone-line's face wrapper."
   (advice-add 'telephone-line-fill :filter-args
               #'telephone-line-nerd-theme--fill-advice)
   (telephone-line-mode 1))
+
+;;;###autoload
+(defun telephone-line-nerd-theme-disable ()
+  "Remove the telephone-line-nerd-theme fill advice."
+  (interactive)
+  (advice-remove 'telephone-line-fill
+                 #'telephone-line-nerd-theme--fill-advice))
 
 (provide 'telephone-line-nerd-theme)
 ;;; telephone-line-nerd-theme.el ends here

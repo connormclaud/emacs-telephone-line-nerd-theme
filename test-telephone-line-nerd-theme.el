@@ -38,6 +38,7 @@
    (t (format "%s" spec))))
 
 (provide 'telephone-line)
+(provide 'nerd-icons)
 
 ;; ---------- Load package ----------
 
@@ -82,6 +83,18 @@
   (let ((mode-name "Python")
         (major-mode 'python-mode))
     (should (string-match-p "Python" (test--invoke #'telephone-line-nerd-theme-major-mode-segment)))))
+
+(ert-deftest test-flycheck-errors-and-warnings ()
+  (let ((flycheck-mode t)
+        (flycheck-last-status-change 'finished)
+        (flycheck-current-errors '(dummy)))
+    (cl-letf (((symbol-function 'flycheck-count-errors)
+               (lambda (_errs) '((error . 3) (warning . 5)))))
+      (let ((result (test--invoke #'telephone-line-nerd-theme-flycheck-segment)))
+        (should (stringp result))
+        (should (string-match-p "3" result))
+        (should (string-match-p "5" result))
+        (should-not (string-match-p "  " result))))))
 
 (ert-deftest test-protect-family-preserves-family ()
   (let* ((icon (propertize "X" 'face '(:family "Nerd Font" :foreground "red")))
