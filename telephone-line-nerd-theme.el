@@ -55,18 +55,14 @@ This prevents mode-line face application from losing the nerd-icon font."
           (string-trim
            (concat
             (when .error
-              (propertize (format "%s %d " (telephone-line-nerd-theme--protect-family
-                                            (nerd-icons-codicon "nf-cod-error")) .error) 'face 'error))
+              (propertize (format "%s %d " (nerd-icons-codicon "nf-cod-error") .error) 'face 'error))
             (when .warning
-              (propertize (format "%s %d" (telephone-line-nerd-theme--protect-family
-                                           (nerd-icons-codicon "nf-cod-warning")) .warning) 'face 'warning)))))
-      (propertize (telephone-line-nerd-theme--protect-family
-                   (nerd-icons-codicon "nf-cod-check")) 'face 'success))))
+              (propertize (format "%s %d" (nerd-icons-codicon "nf-cod-warning") .warning) 'face 'warning)))))
+      (propertize (nerd-icons-codicon "nf-cod-check") 'face 'success))))
 
 (telephone-line-defsegment* telephone-line-nerd-theme-major-mode-segment ()
   "Major mode with nerd-icon."
-  (let ((icon (telephone-line-nerd-theme--protect-family
-               (nerd-icons-icon-for-mode major-mode))))
+  (let ((icon (nerd-icons-icon-for-mode major-mode)))
     (concat (if (stringp icon) (concat icon " ") "")
             (telephone-line-raw mode-name t))))
 
