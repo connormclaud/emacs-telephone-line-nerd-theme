@@ -36,6 +36,16 @@
 (defvar flycheck-current-errors)
 (defvar vc-mode)
 
+(defun telephone-line-nerd-theme--protect-family (icon)
+  "Wrap ICON in a display property preserving only its font family.
+This prevents mode-line face application from losing the nerd-icon font."
+  (if-let* ((face (and (stringp icon) (get-text-property 0 'face icon)))
+            (family (and (listp face) (plist-get face :family))))
+      (propertize icon 'display
+                  (propertize (substring-no-properties icon)
+                              'face (list :family family)))
+    icon))
+
 (telephone-line-defsegment* telephone-line-nerd-theme-flycheck-segment ()
   "Flycheck error/warning counts."
   (when (and (bound-and-true-p flycheck-mode)
@@ -45,21 +55,26 @@
           (string-trim
            (concat
             (when .error
-              (propertize (format "%s %d " (nerd-icons-codicon "nf-cod-error") .error) 'face 'error))
+              (propertize (format "%s %d " (telephone-line-nerd-theme--protect-family
+                                            (nerd-icons-codicon "nf-cod-error")) .error) 'face 'error))
             (when .warning
-              (propertize (format "%s %d" (nerd-icons-codicon "nf-cod-warning") .warning) 'face 'warning)))))
-      (propertize (nerd-icons-codicon "nf-cod-check") 'face 'success))))
+              (propertize (format "%s %d" (telephone-line-nerd-theme--protect-family
+                                           (nerd-icons-codicon "nf-cod-warning")) .warning) 'face 'warning)))))
+      (propertize (telephone-line-nerd-theme--protect-family
+                   (nerd-icons-codicon "nf-cod-check")) 'face 'success))))
 
 (telephone-line-defsegment* telephone-line-nerd-theme-major-mode-segment ()
   "Major mode with nerd-icon."
-  (let ((icon (nerd-icons-icon-for-mode major-mode)))
+  (let ((icon (telephone-line-nerd-theme--protect-family
+               (nerd-icons-icon-for-mode major-mode))))
     (concat (if (stringp icon) (concat icon " ") "")
             (telephone-line-raw mode-name t))))
 
 (telephone-line-defsegment* telephone-line-nerd-theme-info-segment ()
   "Git branch with icon."
   (when vc-mode
-    (concat (nerd-icons-devicon "nf-dev-git_branch") " "
+    (concat (telephone-line-nerd-theme--protect-family
+             (nerd-icons-devicon "nf-dev-git_branch")) " "
             (replace-regexp-in-string "\\` *Git[-:@!?]" ""
                                       (telephone-line-raw vc-mode t)))))
 

@@ -76,4 +76,16 @@
         (major-mode 'python-mode))
     (should (string-match-p "Python" (test--invoke #'telephone-line-nerd-theme-major-mode-segment)))))
 
+(ert-deftest test-protect-family-preserves-family ()
+  (let* ((icon (propertize "X" 'face '(:family "Nerd Font" :foreground "red")))
+         (protected (telephone-line-nerd-theme--protect-family icon))
+         (display (get-text-property 0 'display protected))
+         (face (get-text-property 0 'face display)))
+    (should display)
+    (should (equal (plist-get face :family) "Nerd Font"))
+    (should (null (plist-get face :foreground)))))
+
+(ert-deftest test-protect-family-passthrough-no-face ()
+  (should (equal (telephone-line-nerd-theme--protect-family "XX") "XX")))
+
 ;;; test-telephone-line-nerd-theme.el ends here
