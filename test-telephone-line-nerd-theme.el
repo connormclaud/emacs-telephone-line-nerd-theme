@@ -28,9 +28,14 @@
 (defvar major-mode 'python-mode)
 
 (defun format-mode-line (spec &optional _face _window _buffer)
-  (if (stringp spec) spec
-    (if (listp spec) (car spec)
-      (format "%s" spec))))
+  (cond
+   ((null spec) "")
+   ((stringp spec) spec)
+   ((and (listp spec) (eq (car spec) :propertize))
+    (format-mode-line (cadr spec)))
+   ((listp spec)
+    (mapconcat #'format-mode-line spec ""))
+   (t (format "%s" spec))))
 
 (provide 'telephone-line)
 
@@ -51,11 +56,13 @@
 
 (ert-deftest test-info-git-dash ()
   (let ((vc-mode " Git-main"))
-    (should (string-match-p "main" (test--invoke #'telephone-line-nerd-theme-info-segment)))))
+    (should (string-match-p "main" (format-mode-line
+                                    (test--invoke #'telephone-line-nerd-theme-info-segment))))))
 
 (ert-deftest test-info-git-colon ()
   (let ((vc-mode " Git:feature"))
-    (should (string-match-p "feature" (test--invoke #'telephone-line-nerd-theme-info-segment)))))
+    (should (string-match-p "feature" (format-mode-line
+                                       (test--invoke #'telephone-line-nerd-theme-info-segment))))))
 
 (ert-deftest test-info-no-vc ()
   (let ((vc-mode nil))
@@ -78,12 +85,12 @@
 
 (ert-deftest test-protect-family-preserves-family ()
   (let* ((icon (propertize "X" 'face '(:family "Nerd Font" :foreground "red")))
-         (protected (telephone-line-nerd-theme--protect-family icon))
-         (display (get-text-property 0 'display protected))
-         (face (get-text-property 0 'face display)))
-    (should display)
-    (should (equal (plist-get face :family) "Nerd Font"))
-    (should (null (plist-get face :foreground)))))
+         (spec (telephone-line-nerd-theme--protect-family icon)))
+    (should (eq (car spec) :propertize))
+    (should (equal (cadr spec) "X"))
+    (let ((face (plist-get (cddr spec) 'face)))
+      (should (equal (plist-get face :family) "Nerd Font"))
+      (should (null (plist-get face :foreground))))))
 
 (ert-deftest test-protect-family-passthrough-no-face ()
   (should (equal (telephone-line-nerd-theme--protect-family "XX") "XX")))

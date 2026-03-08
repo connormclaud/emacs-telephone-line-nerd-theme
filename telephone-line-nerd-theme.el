@@ -37,13 +37,12 @@
 (defvar vc-mode)
 
 (defun telephone-line-nerd-theme--protect-family (icon)
-  "Wrap ICON in a display property preserving only its font family.
-This prevents mode-line face application from losing the nerd-icon font."
+  "Return a mode-line spec that preserves ICON's font family.
+Uses a :propertize mode-line construct so the family survives
+telephone-line's face wrapper."
   (if-let* ((face (and (stringp icon) (get-text-property 0 'face icon)))
             (family (and (listp face) (plist-get face :family))))
-      (propertize icon 'display
-                  (propertize (substring-no-properties icon)
-                              'face (list :family family)))
+      `(:propertize ,(substring-no-properties icon) face (:family ,family))
     icon))
 
 (telephone-line-defsegment* telephone-line-nerd-theme-flycheck-segment ()
@@ -69,10 +68,11 @@ This prevents mode-line face application from losing the nerd-icon font."
 (telephone-line-defsegment* telephone-line-nerd-theme-info-segment ()
   "Git branch with icon."
   (when vc-mode
-    (concat (telephone-line-nerd-theme--protect-family
-             (nerd-icons-devicon "nf-dev-git_branch")) " "
-            (replace-regexp-in-string "\\` *Git[-:@!?]" ""
-                                      (telephone-line-raw vc-mode t)))))
+    (list (telephone-line-nerd-theme--protect-family
+           (nerd-icons-devicon "nf-dev-git_branch"))
+          " "
+          (replace-regexp-in-string "\\` *Git[-:@!?]" ""
+                                    (telephone-line-raw vc-mode t)))))
 
 (defun telephone-line-nerd-theme--fill-advice (args)
   "Add extra columns to compensate for wide nerd-icon glyphs."
